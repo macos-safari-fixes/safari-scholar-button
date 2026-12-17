@@ -1,0 +1,46 @@
+html { width: 500px; min-height: 234px; color-scheme: light; background-color: #fff; }
+body { min-height: 94px; }
+#middle { isolation: isolate; }
+#appearance {
+  position: relative; display: grid; place-items: center; flex: 0 0 40px;
+  height: 40px; border-radius: 50%; color: #5f6368;
+}
+#appearance::before {
+  content: ""; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid currentColor;
+  background: linear-gradient(to right, currentColor 50%, transparent 50%);
+}
+#appearance select {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; opacity: 0; cursor: pointer;
+}
+#appearance:hover { background: #0001; }
+#appearance:has(:focus-visible) { outline: 2px solid #1a73e8; }
+.result a.f { cursor: pointer; }
+.result a.f[aria-busy="true"] { opacity: .6; cursor: progress; }
+#bib-toast {
+  position: fixed; z-index: 12; bottom: 10px; left: 50%;
+  transform: translateX(-50%); background: #202124; color: #fff;
+  font: 500 13px/20px -apple-system, sans-serif;
+  padding: 7px 17px; border-radius: 18px; pointer-events: none;
+  box-shadow: 0 2px 7px #0002; white-space: nowrap;
+}
+#bib-dialog {
+  font: 14px/1.4 -apple-system, sans-serif; color: #202124; width: 404px;
+  padding: 18px; border: none; border-radius: 13px; box-shadow: 0 8px 32px #0003;
+  max-height: calc(100vh - 60px); overflow-y: auto;
+}
+#bib-dialog::backdrop { background-color: #17202d4d; }
+#bib-dialog h2 { font-size: 17px; margin: 0 0 5px; }
+#bib-dialog p { margin: 0 0 12px; color: #50545b; }
+#bib-dialog textarea {
+  box-sizing: border-box; resize: none; background: #f6f8fa; color: #252930;
+  font: 12px/1.45 ui-monospace, monospace; width: 100%; height: clamp(53px, 36vh, 206px);
+  padding: 8px; border: 1px solid #d4dbe3; border-radius: 6px;
+  -webkit-user-select: text; user-select: text;
+}
+#bib-dialog>div { margin-top: 12px; display: flex; justify-content: end; gap: 8px; }
+#bib-dialog button { border-radius: 7px; padding: 7px 12px; color: #135ab3; background: #edf3fa; cursor: pointer; }
+#bib-dialog button:first-child { margin-inline-end: auto; background: transparent; color: #47515f; }
+#bib-dialog button:last-child { color: #fff; background: #1160bf; }
+#bib-dialog button:hover { filter: brightness(.93); }

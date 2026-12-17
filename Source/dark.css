@@ -1,0 +1,87 @@
+/* The link's media query follows macOS unless the user selects a fixed appearance. */
+:root {
+  color-scheme: dark;
+  --page: #1c1d20;
+  --surface: #27292e;
+  --field: #2b2d32;
+  --line: #41444b;
+  --edge: #636874;
+  --ink: #edf0f4;
+  --muted: #b4bac5;
+  --link: #9dc2ff;
+  --visited: #d1b1ff;
+  --pressed: #ffaaa3;
+  --tint: #233852;
+  --on-tint: #bdd8ff;
+  --hover: #35383e;
+  --active: #42464f;
+}
+html, body, #header, #footer { background-color: var(--page); color: var(--ink); }
+::selection { background: #365e99; color: #fff; }
+:focus-visible { outline-color: var(--link); }
+a:link { color: var(--link); }
+a:visited { color: var(--visited); }
+a:active { color: var(--pressed); }
+#main:empty ~ #message:empty { background-image: url("scholar_logo_dark.svg"); }
+
+#search-form { background-color: var(--field); border-color: var(--edge); }
+#search-form:hover, #account:hover { border-color: #888e99; }
+#search-form:focus-within, #account:active { border-color: var(--link); }
+#search-box, #search-button { background-color: transparent; color: var(--ink); }
+#search-box { caret-color: var(--link); }
+#search-box:-webkit-autofill,
+#search-box:-webkit-autofill:hover,
+#search-box:-webkit-autofill:focus,
+#search-box:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px var(--field) inset;
+  -webkit-text-fill-color: var(--ink);
+}
+/* Only the monochrome glyphs use a filter. The profile image is untouched. */
+#search-button::after, #footer-buttons>a::after { filter: invert(1); opacity: .77; }
+#search-button:hover::after, #search-button:focus::after,
+#footer-buttons>a:hover::after, #footer-buttons>a:active::after { opacity: 1; }
+#search-button:hover, #search-button:focus, #appearance:hover, #footer-buttons>a:hover {
+  background-color: var(--hover);
+}
+#search-button:active, #footer-buttons>a:active { background-color: var(--active); }
+#footer-buttons { background-color: var(--surface); box-shadow: 0 -1px var(--line), 0 -3px 12px #0002; }
+#footer-buttons>a.disabled { background-color: transparent; }
+#footer-buttons>a.disabled::after { opacity: .23; }
+#appearance { color: #ced2db; }
+#appearance:has(:focus-visible) { outline-color: var(--link); }
+#progress { background-color: var(--tint); }
+#progress-inc, #progress-dec { background-color: var(--link); }
+
+.result { border-color: var(--line); }
+.result-metadata, #cite th { color: var(--muted); }
+.result a.library-star, .result a.f svg { stroke: currentColor; }
+.result a.library-star.saved { fill: currentColor; }
+.result a.f:active svg { stroke: var(--pressed); }
+.result-access a { color: var(--on-tint); background-color: var(--tint); border-color: #405a7c; }
+.result-access a::after { border-color: currentColor; }
+.result-access a:hover { background-color: #2c4361; }
+.result-access a:active { background-color: #354e70; }
+.result-access a.l, #import a {
+  color: var(--ink); background-color: var(--surface); border-color: var(--edge);
+}
+.result-access a.l:hover, #import a:hover { background-color: var(--hover); }
+.result-access a.l:active, #import a:active { background-color: var(--active); }
+#cite tr:hover { background-color: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+#cite tr:focus { background-color: var(--tint); box-shadow: inset 0 0 0 1px var(--link); }
+
+#bib-toast, #library-message { background-color: var(--hover); color: var(--ink); }
+#bib-toast { box-shadow: 0 0 0 1px var(--edge), 0 3px 12px #0006; }
+#library-message a:link, #library-message a:visited { color: var(--on-tint); }
+#library-message a:active { color: var(--pressed); }
+#library-message.error { color: #ffca82; }
+#bib-dialog {
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 12px 40px #0008;
+}
+#bib-dialog::backdrop { background-color: #0008; }
+#bib-dialog p { color: var(--muted); }
+#bib-dialog textarea { background: #18191c; color: var(--ink); border-color: var(--edge); }
+#bib-dialog button { background: var(--tint); color: var(--on-tint); }
+#bib-dialog button:first-child { color: var(--ink); }
+#bib-dialog button:last-child { background: var(--link); color: #112743; }
+#bib-dialog button:hover { filter: brightness(1.12); }
