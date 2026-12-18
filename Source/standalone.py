@@ -7,6 +7,7 @@ import shutil
 def standalone(destination, version):
     root = Path(__file__).resolve().parent
     icons = {str(size): f"quotes-{size}.png" for size in (16, 32, 128)}
+    toolbar = {str(size): f"cap-{size}.png" for size in (16, 32, 64, 128)}
     manifest = {
         "manifest_version": 3,
         "name": "Scholar Button + BibTeX",
@@ -16,7 +17,7 @@ def standalone(destination, version):
         "host_permissions": ["https://scholar.google.com/*", "https://scholar.googleusercontent.com/*"],
         "background": {"scripts": ["profile-session.js"], "persistent": False},
         "icons": icons,
-        "action": {"default_title": "Scholar Button + BibTeX", "default_icon": icons, "default_popup": "popup.html"},
+        "action": {"default_title": "Scholar Button + BibTeX", "default_icon": toolbar, "default_popup": "popup.html"},
     }
     destination.mkdir(parents=True, exist_ok=True)
     (destination / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

@@ -77,3 +77,44 @@ for pt in [16, 32, 128, 256, 512] {
     }
 }
 try block("icns", blocks).write(to: output)
+
+// The toolbar is a transparent, single-color template, separate from the app icon.
+if CommandLine.arguments.count == 3 {
+    let folder = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+    for size in [16, 32, 64, 128] {
+        let context = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8,
+                                bytesPerRow: 0, space: space,
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        let factor = CGFloat(size) / 32
+        context.scaleBy(x: factor, y: factor)
+        context.setFillColor(tint(0x5B6470))
+        context.setStrokeColor(tint(0x5B6470))
+        context.setLineCap(.round)
+        context.setLineJoin(.round)
+        // Mortarboard with a separated curved band and a right-hand tassel.
+        context.move(to: CGPoint(x: 1.6, y: 19.5))
+        context.addLine(to: CGPoint(x: 16, y: 26.2))
+        context.addLine(to: CGPoint(x: 30.4, y: 19.5))
+        context.addLine(to: CGPoint(x: 16, y: 12.8))
+        context.closePath()
+        context.setLineWidth(1.6)
+        context.drawPath(using: .fillStroke)
+        context.move(to: CGPoint(x: 6, y: 14.5))
+        context.addLine(to: CGPoint(x: 16, y: 9.9))
+        context.addLine(to: CGPoint(x: 26, y: 14.5))
+        context.addLine(to: CGPoint(x: 26, y: 9))
+        context.addCurve(to: CGPoint(x: 6, y: 9), control1: CGPoint(x: 21, y: 4),
+                         control2: CGPoint(x: 11, y: 4))
+        context.closePath()
+        context.fillPath()
+        context.setLineWidth(2)
+        context.move(to: CGPoint(x: 29.5, y: 19))
+        context.addLine(to: CGPoint(x: 29.5, y: 11))
+        context.strokePath()
+        context.fillEllipse(in: CGRect(x: 27.7, y: 8.5, width: 3.6, height: 3.6))
+        let file = folder.appendingPathComponent("cap-\(size).png")
+        let png = CGImageDestinationCreateWithURL(file as CFURL, "public.png" as CFString, 1, nil)!
+        CGImageDestinationAddImage(png, context.makeImage()!, nil)
+        precondition(CGImageDestinationFinalize(png))
+    }
+}
