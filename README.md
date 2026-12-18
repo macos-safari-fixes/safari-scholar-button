@@ -1,6 +1,6 @@
 # Scholar Button + BibTeX for Safari
 
-Find papers on Google Scholar, click an author to search for their profile, and copy BibTeX with one click on **Cite**.
+Find papers on Google Scholar, click an author to search for their profile, and click **Cite** to copy your preferred citation style.
 
 [Download Scholar Button for macOS](https://github.com/macos-safari-fixes/safari-scholar-button/releases/latest/download/ScholarButton-macOS.zip) · [Release notes and checksum](https://github.com/macos-safari-fixes/safari-scholar-button/releases/latest)
 
@@ -21,7 +21,9 @@ The standalone download supports Apple silicon and Intel Macs running macOS 14 o
 ## Papers and citations
 
 - Select a paper title on a webpage or open an article, then click the toolbar button. You can also type a query directly. If Safari restricts access to a PDF, try pasting its title.
-- Click **Cite** and leave the popup open until **BibTeX copied** appears. Paste with ⌘V. If the clipboard is unavailable, copy the selected entry manually.
+- Open the **gear → Default citation style** to choose **BibTeX** (the initial default), **APA**, **MLA**, **Chicago**, **Harvard** or **Vancouver**. The selection is saved on this Mac.
+- Click **Cite** and keep the popup open until the copy confirmation appears. Paste with ⌘V. Formatted citations include a plain-text version and preserve Scholar’s emphasis in compatible editors. If copying fails, select the entry manually.
+- If the selected style is missing, the popup offers other formats and leaves your clipboard untouched.
 - **Option-click Cite** to browse citation styles and export links.
 - Choose **System**, **Light** or **Dark** with the half-circle at the bottom right.
 
@@ -35,7 +37,7 @@ People reuses a Scholar tab in the current Safari window when possible. If neede
 
 ## Privacy
 
-Opening the popup can send your selection, paper title and author, or the active web address to Google Scholar. URL lookups omit query parameters and fragments. The standalone popup keeps its navigation history in memory while open and stores the appearance preference locally. It asks for active-tab access, scripting, local storage, clipboard writing and access to the two Scholar sites above.
+Opening the popup can send your selection, paper title and author, or the active web address to Google Scholar. URL lookups omit query parameters and fragments. The standalone popup keeps its navigation history in memory while open and stores appearance and citation preferences locally. If a translated list omits your chosen style, the extension checks Scholar’s English citation list for that paper. It asks for active-tab access, scripting, local storage, clipboard writing and access to the two Scholar sites above.
 
 People sends the chosen name to Scholar. A temporary search may appear in Safari history. The extension leaves existing tabs and tabs you take over open. It never asks for your Google password or reads your clipboard.
 
