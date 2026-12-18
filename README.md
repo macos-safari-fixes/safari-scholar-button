@@ -5,11 +5,9 @@ Find papers on Google Scholar, click an author to search for their profile, and 
 [Download Scholar Button for macOS](https://github.com/macos-safari-fixes/safari-scholar-button/releases/latest/download/ScholarButton-macOS.zip) · [Release notes and checksum](https://github.com/macos-safari-fixes/safari-scholar-button/releases/latest)
 
 <p>
-  <img src="Screenshots/papers.png" width="48%" alt="Papers in light mode showing clickable author names, Cite and PDF links">
-  <img src="Screenshots/people.png" width="48%" alt="People in dark mode showing matches for M Chen with affiliations and links to papers">
+  <img src="Screenshots/papers.png" width="48%" alt="Graduation cap toolbar button and sample Papers in light mode showing clickable author names, Cite and PDF links">
+  <img src="Screenshots/people.png" width="48%" alt="Graduation cap toolbar button and sample People in dark mode showing matches for M Chen with affiliations and links to papers">
 </p>
-
-*The screenshots show the release popup and its button in a simulated toolbar with sample results. Clicking M Chen in Papers starts the People search on the right.*
 
 ## Install
 
