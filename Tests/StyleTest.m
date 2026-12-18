@@ -17,7 +17,7 @@ int main(int argc, const char** argv){
     NSURL *base = [NSURL fileURLWithPath:dir isDirectory:YES];
     NSString *page=readFile([dir stringByAppendingPathComponent:@"popup.html"]);
     NSString *fixture=readFile([NSString stringWithUTF8String:argv[2]]);
-    NSString *injection = [NSString stringWithFormat:@"<head><meta http-equiv='Content-Security-Policy' content=\"connect-src 'none'; img-src 'self' data: file:\"><script>%@</script>",fixture];
+    NSString *injection = [NSString stringWithFormat:@"<head><meta http-equiv='Content-Security-Policy' content=\"connect-src 'none'; img-src 'self' data: file:\"><script>%@</script><script src='profile-session.js'></script>",fixture];
     [view.mainFrame loadHTMLString:[page stringByReplacingOccurrencesOfString:@"<head>" withString:injection] baseURL:base];
     NSDate *end=[NSDate dateWithTimeIntervalSinceNow:7];
     while ([end timeIntervalSinceNow]>0) {

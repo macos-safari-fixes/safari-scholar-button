@@ -28,4 +28,4 @@ with tempfile.TemporaryDirectory() as folder:
     run("/usr/bin/clang", "-fobjc-arc", "-Wno-deprecated-declarations", "-framework", "AppKit",
         "-framework", "WebKit", tests / "StyleTest.m", "-o", styletest)
     run(styletest, web, tests / "Fixtures.js")
-run(jsc, tests / "Popup.js", "--", web)
+run(jsc, tests / "Popup.js", "--", web, "standalone" if (web / "popup.js").exists() else "adapter")

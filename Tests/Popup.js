@@ -1,8 +1,9 @@
 // Offline integration tests for JavaScriptCore. No browser, pasteboard or network access.
 "use strict";
 const root = arguments[0] + "/";
-const strings = JSON.parse(read(root + "_locales/en/messages.json"));
-const injected = read(root + "contentscript-compiled.js");
+const standalone = arguments[1] === "standalone";
+const strings = standalone ? {} : JSON.parse(read(root + "_locales/en/messages.json"));
+const injected = read(root + "lookup.js");
 const paper = "Latent distribution matching";
 const entry = "@inproceedings{sample2026latent,\n  title={Latent distribution matching},\n  year={2026}\n}";
 let status = "ok", value = "", attempts = 0, calls = [], selected = paper;
@@ -101,7 +102,14 @@ class XMLHttpRequest {
   }
 }
 load(root+"safari.js");
-load(root+"popup-compiled.js");
+load(root+"people.js");
+if (standalone) {
+  document.body.append(ScholarBridge.appearance());
+  const citeButton = new Element("a");
+  citeButton.className = "f";
+  document.body.append(citeButton);
+  ScholarBridge.lookup().then(query => queried.push(query));
+} else load(root+"popup-compiled.js");
 drainMicrotasks();
 check(queried[0].includes("gsb90&q=Latent%20distribution%20matching"), "Selected title reaches the Scholar search request");
 const menu = document.getElementById("appearance").firstChild;
@@ -114,9 +122,10 @@ for (const mode of ["dark","light","system"]) {
 }
 check(queried.length===1 && !attempts, "Changing theme does not refetch or touch the clipboard");
 const button = all(document.body).find(e => e.className === "f");
-check(button?.title.startsWith("Copy BibTeX"), "Rendered Cite action points to BibTeX");
+if (!standalone) check(button?.title.startsWith("Copy BibTeX"), "Rendered Cite action points to BibTeX");
 function click(altKey = false) {
-  document.body.events.click({target:button, altKey, button:0, preventDefault(){}});
+  if (standalone) ScholarBridge.copy("mock", "hl=en&authuser=2", button, () => {});
+  else document.body.events.click({target:button, altKey, button:0, preventDefault(){}});
 }
 click();
 check(attempts===1 && !value, "Clipboard write starts during the click, before the network finishes");
@@ -137,7 +146,10 @@ for (const mode of ["blocked","html","foreign","rate","empty"]) {
   if (mode==="foreign" || mode==="empty") check(calls.length===1,"No extraneous export request for "+mode);
   dialog.close();
 }
-status="ok"; selected=""; metas=[{name:"citation_title",content:paper},{name:"citation_author",content:"Sample Author"}];
+status="ok";
+selected="Zoë García-Smith";
+check(eval(injected)==="scholar?oi=gsb90&q="+encodeURIComponent(selected),"Preserves a highlighted hyphenated surname");
+selected=""; metas=[{name:"citation_title",content:paper},{name:"citation_author",content:"Sample Author"}];
 let query;
 ScholarBridge.lookup().then(q=>query=q); drainMicrotasks();
 check(query.startsWith("scholar_lookup?oi=gsb80&title=") && query.includes("&author=Sample%20Author"),"Reads title and author metadata");
@@ -148,7 +160,9 @@ tabURL="file:///local/private.pdf";
 ScholarBridge.lookup().then(q=>query=q); drainMicrotasks();
 check(query==="","Local file paths are not sent");
 status="ok"; const n = attempts;
+if (!standalone) {
 click(true); drainMicrotasks();
 check(attempts===n && document.getElementById("cite") && document.getElementById("import"),"Option-click uses original format menu without touching clipboard");
+}
 print("PASS offline popup tests");
 quit(0);
