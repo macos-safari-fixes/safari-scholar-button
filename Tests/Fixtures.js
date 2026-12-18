@@ -62,7 +62,7 @@ browser.scripting.executeScript=async opts=>{
   return [{result}];
 };
 
-Object.defineProperty(navigator,'clipboard',{value:undefined});
+Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true});
 window.fetch=async url=>({ok:true,url,json:async()=>cite,text:async()=>"@article{test, title={Example}}"});
 window.addEventListener('load',async()=>{
  try {
@@ -258,6 +258,75 @@ window.addEventListener('load',async()=>{
   check(names()==="A. de la Cruz|Zoë García-Smith|L O’Neill","Author buttons restored from paper history");
   check(!window.result,"A popup event generated an exception: "+window.result);
   reports.push("PASS people lookup, profile links, author filter, dark mode, redirects and stale response");
+  const chooseStyle=async name=>{
+    get("#settings").click();
+    const dialog=get("#citation-settings"), select=get("#citation-style");
+    check(dialog?.open && select && select.value===(prefs.citationStyle||"BibTeX"),"Gear shows current default");
+    check(dialog.getBoundingClientRect().width<=innerWidth && dialog.scrollHeight<=dialog.clientHeight+1,"Settings fit the popup");
+    measure("#citation-settings label","#citation-settings");
+    measure("#citation-settings .done","#citation-settings .done");
+    select.value=name;
+    select.dispatchEvent(new Event("change",{bubbles:true}));
+    check(prefs.citationStyle===name && get(".result a.f").title.startsWith("Copy "+name+" "),"Style saved and buttons updated");
+    get("#citation-settings .done").click();
+    await sleep(32);
+    check(!get("#citation-settings") && get(".result a.f"),"Closing settings preserves the results");
+  };
+  const styles=["APA","MLA","Chicago","Harvard","Vancouver"];
+  const formattedRows=styles.map(name=>({l:name,h:"M. Chen &amp; T. Wu. <i class='demo'>"+name+"</i><br>2026."}));
+  const citeURLs=[];
+  let choices=formattedRows;
+  window.fetch=async url=>{
+    citeURLs.push(url);
+    return {ok:true,url,json:async()=>({l:choices})};
+  };
+  const clipboard={writes:0,html:"",text:"",async write([item]){
+    clipboard.writes++;
+    const text=await item.types["text/plain"];
+    const html=await item.types["text/html"];
+    clipboard.text=await text.text();
+    clipboard.html=await html.text();
+  }};
+  Object.defineProperty(navigator,"clipboard",{value:clipboard, configurable:true});
+  Object.defineProperty(window,"ClipboardItem",{value:class {
+    constructor(types){this.types=types;}
+  },configurable:true});
+  for(const name of styles) {
+    if(name==="Chicago") await switchTo("light");
+    await chooseStyle(name);
+    const before=citeURLs.length;
+    get(".result a.f").click();
+    check(clipboard.writes===before+1,"Clipboard started in the click");
+    await sleep(32);
+    check(citeURLs.length===before+1 && citeURLs.at(-1).includes("output=gsb-cite"),"No export requested for "+name);
+    check(clipboard.text==="M. Chen & T. Wu. "+name+"\n2026." && clipboard.html.includes("<i>"+name+"</i>") &&
+      !clipboard.html.includes("class=") && get("#bib-toast")?.textContent===name+" copied","Wrong plain or rich clipboard data for "+name);
+  }
+  const lastCitation=clipboard.text;
+  choices=[{l:"MLA",h:"Different style"}];
+  get(".result a.f").click();
+  await sleep(30);
+  check(get("#bib-title")?.textContent==="Vancouver unavailable" && !get("#bib-dialog textarea") &&
+    clipboard.text===lastCitation,"Missing style must not copy a different citation");
+  get("#bib-dialog").close();
+  await sleep(35);
+  const beforeRetry=citeURLs.length;
+  choices=formattedRows;
+  const normalFetch=window.fetch;
+  window.fetch=async url=>url.includes("hl=de")?{ok:true,url,json:async()=>({l:[{l:"MLA",h:"Alternative"}]})}:normalFetch(url);
+  await ScholarBridge.copy("example","hl=de&authuser=2",get(".result a.f"),()=>{});
+  check(citeURLs.length===beforeRetry+1 && citeURLs.at(-1).endsWith("hl=en&authuser=2") &&
+    clipboard.text===lastCitation && get("#bib-toast").textContent==="Vancouver copied","English fallback retains the selected account");
+  window.fetch=normalFetch;
+  Object.defineProperty(navigator,"clipboard",{value:undefined, configurable:true});
+  get(".result a.f").click();
+  await sleep(35);
+  check(get("#bib-dialog textarea")?.value===lastCitation && get("#bib-title")?.textContent==="Copy Vancouver","Manual copy respects style");
+  get("#bib-dialog").close();
+  await sleep(35);
+  await chooseStyle("BibTeX");
+  await switchTo("dark");
+  reports.push("PASS settings, five formatted styles, plain and rich clipboard, unavailable styles, locale, manual copy and BibTeX reset");
   window.fetch=bibFetch;
   get(".result a.f").click();
   await sleep(50);
