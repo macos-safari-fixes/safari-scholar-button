@@ -6,12 +6,13 @@
   const form = byId("search-form"), expand = byId("full-screen");
   const back = byId("back"), forward = byId("forward");
   const origin = "https://scholar.google.com/";
-  const prefs = await browser.storage.local.get(["popupTheme", "authuser"]).catch(() => ({}));
-  byId("footer").append(ScholarBridge.appearance(prefs.popupTheme));
+  const prefs = await browser.storage.local.get(["popupTheme", "citationStyle", "authuser"]).catch(() => ({}));
+  byId("settings").before(ScholarBridge.appearance(prefs.popupTheme));
   const lang = browser.i18n.getUILanguage().replace("_","-");
   const locale = /^(pt-BR|pt-PT|zh-CN|zh-TW)$/.test(lang) ? lang : lang.split("-")[0];
   const args = "hl=" + encodeURIComponent(locale) +
     (/^[1-9]\d*$/.test(prefs.authuser) ? "&authuser=" + prefs.authuser : "");
+  ScholarBridge.settings(byId("settings"), prefs.citationStyle, args);
   const linkAuthors = ScholarPeople.mount(byId("header"), byId("middle"), form, input, expand, args);
   const history = [];
   let cursor = -1, pending;
@@ -22,23 +23,7 @@
     el.textContent = text;
     return el;
   }
-  // Rebuild just the supported formatting. Never insert server nodes or attributes.
-  function formatted(el, value) {
-    const template = document.createElement("template");
-    template.innerHTML = String(value || "");
-    function append(parent, source) {
-      for (const child of source.childNodes) {
-        if (child.nodeType === Node.TEXT_NODE) parent.append(child.data);
-        else if (["B","I","EM","BR"].includes(child.nodeName)) {
-          const span = document.createElement(child.nodeName);
-          append(span, child);
-          parent.append(span);
-        } else if (!["SCRIPT","STYLE"].includes(child.nodeName)) parent.append(child.textContent);
-      }
-    }
-    append(el, template.content);
-    return el;
-  }
+  const {formatted} = ScholarBridge;
   function link(url, title, cls = "") {
     if (!url || typeof url !== "string" || url.startsWith("#")) return null;
     try {
@@ -82,8 +67,7 @@
       const button = element("a", "f", "Cite");
       button.href = "#cite";
       button.setAttribute("role","button");
-      button.title = "Copy BibTeX · Option-click for citation formats";
-      button.setAttribute("aria-label",button.title);
+      ScholarBridge.labelCite(button);
       const formats = () => visit("scholar?q=info:" + encodeURIComponent(id) + ":scholar.google.com/", true);
       button.addEventListener("click", event => {
         event.preventDefault();

@@ -31,7 +31,7 @@ def bundle(parent, extension=False):
                 CFBundleDisplayName="Scholar Button + BibTeX", CFBundleInfoDictionaryVersion="6.0",
                 CFBundleIdentifier=identifier + (".Extension" if extension else ""),
                 CFBundleName=executable, CFBundlePackageType="XPC!" if extension else "APPL",
-                CFBundleShortVersionString=version, CFBundleVersion="322", LSMinimumSystemVersion="14.0",
+                CFBundleShortVersionString=version, CFBundleVersion="323", LSMinimumSystemVersion="14.0",
                 CFBundleSupportedPlatforms=["MacOSX"])
     flags = ["/usr/bin/clang", "-arch", "arm64", "-arch", "x86_64", "-mmacosx-version-min=14.0", "-fobjc-arc", "-Os"]
     if extension:

@@ -104,3 +104,37 @@ body {
 .people-status { margin: 0; padding: 16px 0 12px; color: var(--profile-meta); }
 .people-actions { padding-bottom: 1px; }
 a.all-profiles { color: var(--profile-link); font-weight: 500; padding: 6px 0; }
+
+/* Popup settings are available in Papers, People and the citation viewer. */
+#footer button#settings {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  color: var(--profile-meta); border-radius: 50%;
+}
+#footer-buttons a#settings { cursor: pointer; }
+#citation-settings {
+  box-sizing: border-box; width: min(404px, 94vw); max-height: calc(100vh - 16px);
+  margin: auto; padding: 17px 19px 15px; border-radius: 14px;
+  color: inherit; background: var(--surface, var(--paper, #fff));
+  font: 14px/1.35 -apple-system, sans-serif;
+  border: 1px solid var(--profile-line); box-shadow: 0 10px 35px #0003;
+}
+#citation-settings::backdrop { background-color: #141a294f; }
+#citation-settings h2 { margin: 0 0 12px; font: 600 17px -apple-system, sans-serif; }
+#citation-settings label, #citation-settings footer {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+#citation-style {
+  min-width: 128px; padding: 5px 8px; color: inherit; background: var(--field, #f5f7fa);
+  font: inherit; border: 1px solid var(--profile-line); border-radius: 7px;
+}
+#citation-settings p { margin: 9px 0 15px; font-size: 13px; color: var(--profile-meta); }
+#citation-settings button {
+  padding: 6px 0; font: 500 13px -apple-system, sans-serif; cursor: pointer;
+  color: var(--profile-link); background: none; border: none;
+}
+#citation-settings button.scholar-settings:hover { text-decoration: underline; }
+#citation-settings button.done {
+  background: var(--profile-tint); color: var(--profile-badge);
+  padding: 7px 17px; border-radius: 8px;
+}
+#citation-settings button.done:hover { background: var(--profile-hover); }

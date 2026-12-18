@@ -12,7 +12,7 @@ def standalone(destination, version):
         "manifest_version": 3,
         "name": "Scholar Button + BibTeX",
         "version": version,
-        "description": "Find papers and authors on Google Scholar and copy BibTeX from Safari.",
+        "description": "Find papers and authors on Google Scholar and copy citations in your preferred style.",
         "permissions": ["activeTab", "scripting", "storage", "clipboardWrite"],
         "host_permissions": ["https://scholar.google.com/*", "https://scholar.googleusercontent.com/*"],
         "background": {"scripts": ["profile-session.js"], "persistent": False},

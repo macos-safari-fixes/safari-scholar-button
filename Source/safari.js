@@ -3,6 +3,8 @@ const ScholarBridge = (() => {
   "use strict";
   const scholar = "https://scholar.google.com/";
   const bibOrigins = new Set([new URL(scholar).origin, "https://scholar.googleusercontent.com"]);
+  const styles = ["BibTeX", "APA", "MLA", "Chicago", "Harvard", "Vancouver"];
+  let citationStyle = styles[0];
   let copying = false;
   let toastTimer;
 
@@ -32,6 +34,48 @@ const ScholarBridge = (() => {
     });
     control.append(select);
     return control;
+  }
+
+  function labelCite(button) {
+    button.title = "Copy " + citationStyle + " · Option-click for citation formats";
+    button.setAttribute("aria-label", button.title);
+  }
+
+  function settings(gear, saved, parameters) {
+    citationStyle = styles.includes(saved) ? saved : styles[0];
+    gear.setAttribute("aria-haspopup", "dialog");
+    gear.setAttribute("aria-label", "Settings");
+    gear.title = "Settings";
+    gear.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const box = document.createElement("dialog");
+      box.id = "citation-settings";
+      box.setAttribute("aria-labelledby", "settings-heading");
+      box.innerHTML = '<h2 id="settings-heading">Settings</h2>' +
+        '<label for="citation-style">Default citation style<select id="citation-style"></select></label>' +
+        '<p>Click Cite to copy this style. Option-click to see all formats.</p>' +
+        '<footer><button type="button" class="scholar-settings">Google Scholar settings ↗</button>' +
+        '<button type="button" class="done">Done</button></footer>';
+      const select = box.querySelector("select");
+      for (const style of styles) select.add(new Option(style, style));
+      select.value = citationStyle;
+      select.addEventListener("change", () => {
+        if (!styles.includes(select.value)) return;
+        citationStyle = select.value;
+        document.querySelectorAll(".result a.f").forEach(labelCite);
+        browser.storage.local.set({citationStyle}).catch(() => {
+          const error = "Couldn’t save this setting. It applies only to this popup.";
+          if (box.open) box.querySelector("p").textContent = error;
+          else notice(error);
+        });
+      });
+      box.querySelector(".scholar-settings").onclick = () => open(scholar + "scholar_settings?oi=gsb&" + parameters);
+      box.querySelector(".done").onclick = () => box.close();
+      box.onclose = () => { box.remove(); gear.focus(); };
+      document.body.append(box);
+      box.showModal();
+    });
   }
 
   function message(key, replacement) {
@@ -93,13 +137,60 @@ const ScholarBridge = (() => {
     return response;
   }
 
-  async function bibtex(id, parameters, state) {
+  // Rebuild the formatting in an inert template. Never copy server attributes,
+  // URLs or executable markup to the clipboard or the popup.
+  function formatted(el, value) {
+    const template = document.createElement("template");
+    template.innerHTML = String(value || "");
+    function append(parent, source) {
+      for (const child of source.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) parent.append(child.data);
+        else if (["B", "I", "EM", "STRONG", "BR"].includes(child.nodeName)) {
+          const span = document.createElement(child.nodeName);
+          append(span, child);
+          parent.append(span);
+        } else if (child.nodeType === Node.ELEMENT_NODE && !["SCRIPT", "STYLE", "SVG", "IFRAME"].includes(child.nodeName)) {
+          append(parent, child);
+        }
+      }
+    }
+    append(el, template.content);
+    return el;
+  }
+
+  async function citation(id, parameters, state) {
     const control = new AbortController();
     const timeout = setTimeout(() => control.abort(), 20000);
     try {
-      const url = scholar + "scholar?q=info:" + encodeURIComponent(id) + ":scholar.google.com/&output=gsb-cite&" + parameters;
-      const cite = await (await request(url, control.signal)).json();
-      if (cite?.L || !Array.isArray(cite?.i)) throw new Error("No citation");
+      const url = scholar + "scholar?q=info:" + encodeURIComponent(id) + ":scholar.google.com/&output=gsb-cite&";
+      const load = async args => {
+        const cite = await (await request(url + args, control.signal)).json();
+        if (!cite || cite.L) throw new Error("No citation");
+        return cite;
+      };
+      const cite = await load(parameters);
+      if (state.style !== "BibTeX") {
+        const match = response => Array.isArray(response.l) && response.l.find(row =>
+          typeof row?.l === "string" && row.l.trim().toLowerCase() === state.style.toLowerCase());
+        let row = match(cite);
+        // Scholar's localized lists differ. Keep the same account if a style
+        // needs to be looked up in the English list.
+        const english = parameters.replace(/(^|&)hl=[^&]+/, "$1hl=en");
+        if (!row && Array.isArray(cite.l) && cite.l.length && english !== parameters) {
+          row = match(await load(english));
+        }
+        if (!row || typeof row.h !== "string" || /<(!doctype|html|body|script|form)\b/i.test(row.h)) {
+          state.missing = true;
+          throw new Error("Style unavailable");
+        }
+        const fragment = formatted(document.createElement("div"), row.h);
+        const html = fragment.innerHTML.trim();
+        fragment.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
+        const text = fragment.textContent.trim();
+        if (!text) throw new Error("Empty citation");
+        return {text, html};
+      }
+      if (!Array.isArray(cite.i)) throw new Error("No citation");
       state.link = cite.i.map(bibLink).find(Boolean);
       if (!state.link) throw new Error("No export");
       const text = (await (await request(state.link, control.signal)).text()).trim();
@@ -108,7 +199,7 @@ const ScholarBridge = (() => {
       if (!match || !text.endsWith(match[1] === "{" ? "}" : ")") || /<(!doctype|html|script|body)\b/i.test(text)) {
         throw new Error("Invalid BibTeX");
       }
-      return text;
+      return {text};
     } finally { clearTimeout(timeout); }
   }
 
@@ -126,15 +217,17 @@ const ScholarBridge = (() => {
     if (!busy) toastTimer = setTimeout(() => toast.remove(), 2300);
   }
 
-  function fallback(text, link, formats, trigger) {
+  function fallback(text, state, formats, trigger) {
+    const {style, link, missing} = state;
     const box = document.createElement("dialog");
     box.id = "bib-dialog";
     box.setAttribute("aria-labelledby", "bib-title");
     const heading = document.createElement("h2");
     heading.id = "bib-title";
-    heading.textContent = text ? "Copy BibTeX" : "BibTeX unavailable";
+    heading.textContent = text ? "Copy " + style : style + " unavailable";
     const hint = document.createElement("p");
     hint.textContent = text ? "Press ⌘C to copy the selected entry." :
+      missing ? "Scholar did not provide this style for this paper. Choose another citation format." :
       "Check Safari’s website permissions or open Scholar to check for a sign-in or verification request.";
     box.append(heading, hint);
     const entry = document.createElement("textarea");
@@ -142,7 +235,7 @@ const ScholarBridge = (() => {
       entry.readOnly = true;
       entry.value = text;
       entry.dir = "ltr";
-      entry.setAttribute("aria-label", "BibTeX entry");
+      entry.setAttribute("aria-label", style + " entry");
       box.append(entry);
     }
     const actions = document.createElement("div");
@@ -160,7 +253,7 @@ const ScholarBridge = (() => {
         try {
           await navigator.clipboard.writeText(text);
           box.close();
-          notice("BibTeX copied");
+          notice(style + " copied");
         } catch { entry.focus(); entry.select(); }
       });
     } else {
@@ -177,35 +270,43 @@ const ScholarBridge = (() => {
     if (copying) return;
     copying = true;
     trigger.setAttribute("aria-busy", "true");
-    notice("Fetching BibTeX…", true);
-    const state = {};
+    const state = {style: citationStyle};
+    notice("Fetching " + state.style + "…", true);
     try {
-      const pending = bibtex(id, parameters, state);
+      const pending = citation(id, parameters, state);
       let written = false;
       // WebKit requires write() inside the click. Let the ClipboardItem await the network.
       if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-        const data = pending.then(text => new Blob([text], {type: "text/plain"}));
-        data.catch(() => {}); // The clipboard may reject the write without consuming the blob.
+        const types = {};
+        function add(type, key) {
+          const data = pending.then(item => new Blob([item[key]], {type}));
+          data.catch(() => {}); // A denied write may never consume its blobs.
+          types[type] = data;
+        }
+        if (state.style !== "BibTeX" && ClipboardItem.supports?.("text/html") !== false) {
+          add("text/html", "html");
+        }
+        add("text/plain", "text");
         try {
-          written = navigator.clipboard.write([new ClipboardItem({"text/plain": data})])
+          written = navigator.clipboard.write([new ClipboardItem(types)])
             .then(() => true, () => false);
         } catch { /* Provide the selected text for manual copy below. */ }
       }
-      const text = await pending;
+      const {text} = await pending;
       if (await written) {
-        notice("BibTeX copied");
+        notice(state.style + " copied");
       } else {
         notice("");
-        fallback(text, null, formats, trigger);
+        fallback(text, state, formats, trigger);
       }
     } catch {
       notice("");
-      fallback("", state.link, formats, trigger);
+      fallback("", state, formats, trigger);
     } finally {
       trigger.removeAttribute("aria-busy");
       copying = false;
     }
   }
 
-  return {lookup, open, copy, message, appearance};
+  return {lookup, open, copy, message, appearance, settings, labelCite, formatted};
 })();

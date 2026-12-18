@@ -10,7 +10,7 @@
         [NSApp activate];
         NSAlert *alert = [NSAlert new];
         alert.messageText = @"Scholar Button + BibTeX";
-        alert.informativeText = @"In Safari Settings, open Advanced and turn on “Show features for web developers”. In Developer, allow unsigned extensions. In Extensions, enable Scholar Button + BibTeX.\n\nOpen a paper or highlight a title, then click the Scholar toolbar button. Click an author under a paper title to search People. Click Cite to copy BibTeX or Option-click for other formats.\n\nSafari resets the unsigned extensions setting when it quits.";
+        alert.informativeText = @"In Safari Settings, open Advanced and turn on “Show features for web developers”. In Developer, allow unsigned extensions. In Extensions, enable Scholar Button + BibTeX.\n\nOpen a paper or highlight a title, then click the Scholar toolbar button. Click an author under a paper title to search People. Choose a default citation style under the gear in the popup. Click Cite to copy or Option-click for all formats.\n\nSafari resets the unsigned extensions setting when it quits.";
         [alert addButtonWithTitle:@"Open Safari Settings"];
         [alert addButtonWithTitle:@"Close"];
         if ([alert runModal] != NSAlertFirstButtonReturn) {
