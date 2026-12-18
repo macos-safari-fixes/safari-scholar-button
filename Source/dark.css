@@ -85,3 +85,7 @@ a:active { color: var(--pressed); }
 #bib-dialog button:first-child { color: var(--ink); }
 #bib-dialog button:last-child { background: var(--link); color: #112743; }
 #bib-dialog button:hover { filter: brightness(1.12); }
+body {
+  --profile-link: var(--link); --profile-meta: var(--muted); --profile-line: var(--line);
+  --profile-tint: var(--tint); --profile-hover: #2c4361; --profile-badge: var(--on-tint);
+}

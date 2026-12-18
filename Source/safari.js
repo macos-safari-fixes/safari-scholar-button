@@ -1,4 +1,4 @@
-/* Local Safari integration for the user's Google Scholar Button 3.1 installation. */
+/* Safari integration shared by the standalone popup and the optional Firefox adapter. */
 const ScholarBridge = (() => {
   "use strict";
   const scholar = "https://scholar.google.com/";
@@ -60,7 +60,7 @@ const ScholarBridge = (() => {
     if (tab.url && !url) return "";
     try {
       const frames = await browser.scripting.executeScript({
-        target: {tabId: tab.id}, files: ["contentscript-compiled.js"]
+        target: {tabId: tab.id}, files: ["lookup.js"]
       });
       const query = frames[0]?.result;
       if (typeof query === "string" && /^scholar(?:_lookup)?\?oi=gsb\d{2}&/.test(query)) {

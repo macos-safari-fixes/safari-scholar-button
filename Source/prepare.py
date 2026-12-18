@@ -7,7 +7,7 @@ import sys
 import zipfile
 
 source = Path(__file__).resolve().parent
-version = "3.1.2"
+version = "3.2.2"
 
 
 def patch(text, before, after):
@@ -36,10 +36,11 @@ def prepare(destination, xpi=None):
         action["default_title"] = "Scholar Button + BibTeX"
         manifest = {
             "manifest_version": 3, "name": "Scholar Button + BibTeX",
-            "description": "Personal Safari adaptation. Click Cite to copy BibTeX. Option-click for other formats.",
+            "description": "Search papers and researcher profiles. Click Cite to copy BibTeX or Option-click for other formats.",
             "version": version, "default_locale": "en", "icons": upstream["icons"],
             "permissions": ["activeTab", "scripting", "storage", "clipboardWrite"],
             "host_permissions": ["https://scholar.google.com/*", "https://scholar.googleusercontent.com/*"],
+            "background": {"scripts": ["profile-session.js"], "persistent": False},
             "content_scripts": [{"matches": ["https://scholar.google.com/*"], "js": ["authuserscript-compiled.js"]}],
             "action": action,
         }
@@ -53,7 +54,7 @@ def prepare(destination, xpi=None):
         page = patch(page, '<script src="popup-compiled.js" defer>',
                      '<link rel="stylesheet" href="safari.css">\n '
                      '<link rel="stylesheet" id="dark-theme" href="dark.css" media="(prefers-color-scheme: dark)">\n '
-                     '<script src="safari.js" defer></script>\n <script src="popup-compiled.js" defer>')
+                     '<script src="safari.js" defer></script>\n <script src="people.js" defer></script>\n <script src="popup-compiled.js" defer>')
         # Keep the color logo intact and brighten just the gray wordmark for dark backgrounds.
         dark_logo = patch(read("scholar_logo_230x36px.svg"), "#5F6368", "#c7cbd2")
         (destination / "scholar_logo_dark.svg").write_text(dark_logo, encoding="utf-8")
@@ -63,10 +64,17 @@ def prepare(destination, xpi=None):
         # Safari returns the evaluated expression directly to scripting.executeScript.
         content = patch(read("contentscript-compiled.js"), "browser.runtime.sendMessage(", "return (")
         content = patch(content, "a=a||location.href;", 'if(!/^https?:$/.test(location.protocol))return "";a=a||location.href;')
+        # Preserve compound surnames in a highlighted name, keeping the original selection limit.
+        content = patch(content, '"scholar?oi=gsb90&q="+encodeURIComponent(G(a))',
+                        '"scholar?oi=gsb90&q="+encodeURIComponent(a.replace(/[+":]/g," ").slice(0,500))')
         popup = read("popup-compiled.js")
         popup = patch(popup, 'a.S.get(["authuser","history"', 'a.S.get(["popupTheme","authuser","history"')
         popup = patch(popup, 'b=b||{};a.J=b.authuser', 'b=b||{};const theme=ScholarBridge.appearance(b.popupTheme);a.J=b.authuser')
         popup = patch(popup, "E(h,[a.o,a.B,a.C,a.O,a.R])", "E(h,[a.o,a.B,a.C,a.O,theme,a.R])")
+        popup = patch(popup, "E(c,[e,b,f]);", "E(c,[e,b,f]);a.linkAuthors=ScholarPeople.mount(e,b,a.P,a.I,a.C,Q(a));")
+        # Use the original sanitized metadata, including on history navigation.
+        popup = patch(popup, 'r=A("div","result-metadata"),r.innerHTML=t,f.appendChild(r)',
+                      'r=A("div","result-metadata"),r.innerHTML=t,this.linkAuthors(r),f.appendChild(r)')
         popup = patch(popup, "browser.i18n.getMessage(a,b)", "ScholarBridge.message(a,b)")
         popup = patch(popup, "browser.tabs.create({url:a});window.close()", "ScholarBridge.open(a)")
         popup = patch(popup, "d.onreadystatechange=", "d.withCredentials=true;d.onreadystatechange=")
@@ -79,9 +87,9 @@ def prepare(destination, xpi=None):
             raise RuntimeError("Unexpected popup initialization code.")
         popup = popup.split(marker)[0] + ';function Z(a){a=(a||"")+"";Y.J?S(Y,a):Y.Y=a}ScholarBridge.lookup().then(Z,()=>Z(""));}).call(this);\n'
         for name, data in [("manifest.json", json.dumps(manifest, indent=2) + "\n"), ("popup.html", page),
-                           ("popup.css", css), ("contentscript-compiled.js", content), ("popup-compiled.js", popup)]:
+                           ("popup.css", css), ("lookup.js", content), ("popup-compiled.js", popup)]:
             (destination / name).write_text(data, encoding="utf-8")
-        for name in ("safari.js", "safari.css", "dark.css"):
+        for name in ("safari.js", "people.js", "profile-session.js", "safari.css", "dark.css"):
             shutil.copyfile(source / name, destination / name)
 
 

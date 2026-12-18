@@ -18,6 +18,12 @@ body { min-height: 94px; }
 #appearance:has(:focus-visible) { outline: 2px solid #1a73e8; }
 .result a.f { cursor: pointer; }
 .result a.f[aria-busy="true"] { opacity: .6; cursor: progress; }
+.paper-author {
+  appearance: none; background: none; font: inherit; color: var(--profile-link);
+  cursor: pointer; text-align: start; max-width: 100%; overflow-wrap: anywhere;
+}
+.paper-author:hover, .paper-author:focus-visible { text-decoration: underline; }
+.paper-author:focus-visible { outline: 1px solid currentColor; outline-offset: -1px; }
 #bib-toast {
   position: fixed; z-index: 12; bottom: 10px; left: 50%;
   transform: translateX(-50%); background: #202124; color: #fff;
@@ -44,3 +50,57 @@ body { min-height: 94px; }
 #bib-dialog button:first-child { margin-inline-end: auto; background: transparent; color: #47515f; }
 #bib-dialog button:last-child { color: #fff; background: #1160bf; }
 #bib-dialog button:hover { filter: brightness(.93); }
+
+/* Search scopes and profile results */
+body {
+  --profile-link: #185abc; --profile-meta: #555c67; --profile-line: #e1e4e9;
+  --profile-tint: #eaf1fd; --profile-hover: #dce9fc; --profile-badge: #184987;
+  margin-top: 109px;
+}
+#header { height: 101px; border-bottom: 1px solid var(--profile-line); }
+#search-form { margin: 10px 12px 5px; }
+#search-box { min-width: 0; }
+.search-modes {
+  display: flex; height: 38px; padding: 0 16px; gap: 18px;
+  align-items: stretch;
+}
+.search-modes button {
+  position: relative; padding: 0 5px; color: var(--profile-meta); background: none;
+  font: 500 14px -apple-system, sans-serif; cursor: pointer;
+}
+.search-modes button[aria-pressed=true] { color: var(--profile-link); font-weight: 600; }
+.search-modes button[aria-pressed=true]::after {
+  content: ""; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background-color: currentColor;
+}
+.search-modes button:hover { color: var(--profile-link); }
+.people-mode #main, .people-mode #message, .people-mode #back, .people-mode #forward,
+.people-mode #progress { display: none; }
+.people-panel { margin: 0 16px; font: 13px/1.35 -apple-system, sans-serif; }
+.person-row, .people-actions {
+  display: flex; align-items: center; gap: 12px; padding: 10px 0;
+  justify-content: space-between;
+}
+.person-row { border-bottom: 1px solid var(--profile-line); }
+.person-row:first-child { padding-top: 4px; }
+.profile-link { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.profile-link:hover { text-decoration: none; }
+.profile-link:hover .person-name { text-decoration: underline; }
+.person-initials {
+  flex: 0 0 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--profile-tint); color: var(--profile-badge); font-weight: 600;
+}
+.person-details { display: grid; min-width: 0; gap: 2px; }
+.person-details>span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person-name { color: var(--profile-link); font-size: 16px; font-weight: 550; }
+.person-affiliation { color: var(--profile-meta); }
+.person-citations { color: var(--profile-meta); font-size: 12px; }
+.papers-by {
+  flex: none; color: var(--profile-badge); background-color: var(--profile-tint);
+  cursor: pointer; font: 500 13px -apple-system, sans-serif;
+  padding: 7px 12px; border-radius: 16px;
+}
+.papers-by:hover { background-color: var(--profile-hover); }
+.people-status { margin: 0; padding: 16px 0 12px; color: var(--profile-meta); }
+.people-actions { padding-bottom: 1px; }
+a.all-profiles { color: var(--profile-link); font-weight: 500; padding: 6px 0; }

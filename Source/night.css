@@ -1,0 +1,16 @@
+:root {
+  color-scheme: dark; background-color: #1c1d20;
+  --paper: #1c1d20; --ink: #edf0f4; --sub: #b4bac5; --line: #41444b;
+  --link: #9dc2ff; --field: #2b2d32; --wash: #233852;
+}
+body {
+  --profile-link: var(--link); --profile-meta: var(--sub); --profile-line: var(--line);
+  --profile-tint: var(--wash); --profile-hover: #2c4361; --profile-badge: #bdd8ff;
+}
+#appearance { color: var(--sub); }
+#appearance:hover { background: var(--field); }
+#bib-toast, #bib-dialog { background: #27292e; color: var(--ink); }
+#bib-dialog p, #bib-dialog button:first-child { color: var(--sub); }
+#bib-dialog textarea { color: var(--ink); background: #18191c; border-color: var(--line); }
+#bib-dialog button { color: var(--link); background: var(--wash); }
+#bib-dialog button:last-child { color: #112743; background: var(--link); }

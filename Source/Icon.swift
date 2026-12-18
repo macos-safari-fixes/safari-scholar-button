@@ -68,6 +68,10 @@ for pt in [16, 32, 128, 256, 512] {
         let target = CGImageDestinationCreateWithData(png, "public.png" as CFString, 1,nil)!
         CGImageDestinationAddImage(target, ctx.makeImage()!, nil)
         precondition(CGImageDestinationFinalize(target))
+        if CommandLine.arguments.count == 3 && scale == 1 && [16, 32, 128].contains(px) {
+            let folder = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+            try (png as Data).write(to: folder.appendingPathComponent("quotes-\(px).png"))
+        }
         blocks += block(codes[next], png as Data)
         next += 1
     }

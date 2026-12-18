@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 from prepare import prepare, version
+from standalone import standalone
 
 source = Path(__file__).resolve().parent
 product = "ScholarButton"
@@ -30,9 +31,9 @@ def bundle(parent, extension=False):
                 CFBundleDisplayName="Scholar Button + BibTeX", CFBundleInfoDictionaryVersion="6.0",
                 CFBundleIdentifier=identifier + (".Extension" if extension else ""),
                 CFBundleName=executable, CFBundlePackageType="XPC!" if extension else "APPL",
-                CFBundleShortVersionString=version, CFBundleVersion="312", LSMinimumSystemVersion="14.0",
+                CFBundleShortVersionString=version, CFBundleVersion="322", LSMinimumSystemVersion="14.0",
                 CFBundleSupportedPlatforms=["MacOSX"])
-    flags = ["/usr/bin/clang", "-arch", "arm64", "-mmacosx-version-min=14.0", "-fobjc-arc", "-Os"]
+    flags = ["/usr/bin/clang", "-arch", "arm64", "-arch", "x86_64", "-mmacosx-version-min=14.0", "-fobjc-arc", "-Os"]
     if extension:
         info["NSExtension"] = {"NSExtensionPointIdentifier": "com.apple.Safari.web-extension",
                                "NSExtensionPrincipalClass": "ScholarHandler"}
@@ -57,9 +58,13 @@ def build(destination, xpi=None):
         app = bundle(work)
         ext = bundle(app / "PlugIns", True)
         web = ext / "Resources"
-        prepare(web, xpi)
+        if xpi:
+            prepare(web, None if xpi == "--firefox" else xpi)
+        else:
+            standalone(web, version)
+        shutil.copyfile(source.parent / "LICENSE", app / "Resources/LICENSE")
         run("/usr/bin/swiftc", "-module-cache-path", work / "cache", source / "Icon.swift", "-o", work / "icon")
-        run(work / "icon", app / "Resources" / "Scholar.icns")
+        run(work / "icon", app / "Resources" / "Scholar.icns", *([] if xpi else [web]))
         entitlements = work / "sandbox.plist"
         plist(entitlements, {"com.apple.security.app-sandbox": True})
         for target in (ext.parent, app.parent):

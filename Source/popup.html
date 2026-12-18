@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Scholar Button + BibTeX</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="safari.css">
+  <link rel="stylesheet" href="night.css" id="dark-theme" media="(prefers-color-scheme: dark)">
+  <script src="safari.js" defer></script>
+  <script src="people.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header id="header">
+    <form id="search-form">
+      <input id="search-box" aria-label="Search papers" autocomplete="off" placeholder="Search papers">
+      <button id="search-button" type="submit">Search</button>
+    </form>
+  </header>
+  <main id="middle">
+    <section id="main" aria-label="Results"></section>
+    <div id="message" role="status"></div>
+  </main>
+  <footer id="footer">
+    <button id="back" type="button" aria-label="Back" title="Back">←</button>
+    <button id="forward" type="button" aria-label="Forward" title="Forward">→</button>
+    <a id="full-screen" href="https://scholar.google.com/">Open in Scholar ↗</a>
+    <a id="library" href="https://scholar.google.com/scholar?scilib=1">My library</a>
+  </footer>
+</body>
+</html>
